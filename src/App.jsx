@@ -438,12 +438,12 @@ const timelineChapters = [
   },
   {
     chapter: "EXPERIENCE II",
-    title: "Mobile App Development",
+    title: "CI/CD and Release Automation",
     role: "DevOps Engineer (Intern)",
     institution: "Benevolate (Remote)",
-    period: "APR 2026 - PRESENT",
-    description: "Works with Flutter and Dart, builds automated mobile app build and deployment workflows, performs end-to-end functional, UI, and performance testing, and contributes in an Agile team.",
-    skills: ["Flutter", "Dart", "Build and Deployment Workflows", "Functional, UI, and Performance Testing", "Agile"]
+    period: "APR 2026 - AUG 2026",
+    description: "Builds and maintains automated build and deployment workflows for mobile applications, reducing manual testing effort and streamlining delivery. Runs end-to-end functional, UI and performance testing to catch issues before release, and collaborates with cross-functional teams in an Agile setup. Develops in Flutter and Dart, which is the application the pipelines build, test and ship.",
+    skills: ["CI/CD", "Build Automation", "Deployment Workflows", "GitHub", "Flutter", "Mobile App Testing", "Agile"]
   },
   {
     chapter: "EXPERIENCE III",
