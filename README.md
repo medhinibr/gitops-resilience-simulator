@@ -1,106 +1,171 @@
-# GitOps Resilience Simulator: Cloud and DevOps Engineer Portfolio
+# GitOps Resilience Simulator
 
-Personal portfolio of B R Medhini, an entry-level Cloud and DevOps Engineer and final-year B.E. Information Technology student. It showcases containerized applications, CI/CD workflows, cloud deployments, and interactive DevOps demos.
+[![CI](https://github.com/medhinibr/gitops-resilience-simulator/actions/workflows/main.yml/badge.svg)](https://github.com/medhinibr/gitops-resilience-simulator/actions/workflows/main.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Live site:** [medhini-portfolio.vercel.app](https://medhini-portfolio.vercel.app/)
+**Live site: [medhini-portfolio.vercel.app](https://medhini-portfolio.vercel.app/)**
 
-[![CI/CD Pipeline](https://github.com/medhinibr/gitops-resilience-simulator/actions/workflows/main.yml/badge.svg)](https://github.com/medhinibr/gitops-resilience-simulator/actions/workflows/main.yml)
+My portfolio, built as a working demonstration of cloud and DevOps concepts. Visitors can open a DevOps-style terminal, switch the site between PROD and DEV, and run a Chaos Monkey that "crashes" a pod and watches it self-heal, the way a Kubernetes ReplicaSet would. The app itself ships through a multi-stage Docker build and a GitHub Actions pipeline.
 
-<!-- Add a screenshot: ![Portfolio screenshot](docs/screenshot.png) -->
+---
 
-## What it does
+## Try It
 
-| Feature | Description |
+| Feature | How to use it |
 |---|---|
-| **Env Switcher (PROD / DEV)** | A toggle that switches the site between a normal view and a developer view that shows component boundaries. |
-| **System Debug Monitor** | A live console that logs events such as scrolling, hovering and connection triggers. |
-| **Chaos Monkey Simulator** | Randomly "crashes" a section of the page, shows a pod-crashed state (Exit 137), then plays a self-healing sequence modelled on a Kubernetes ReplicaSet (pull, liveness check, restore). This is a browser simulation, not a real cluster. |
-| **Raw Payloads** | `[Show Payload]` buttons that display the underlying JSON data behind a section. |
+| DevOps terminal | Type `help` to list commands: `about`, `skills`, `projects`, `contact`, `pipeline`, `clear` |
+| Environment switcher | Use the floating toggle at the bottom right to switch between PROD and DEV |
+| System debug monitor | Switch to DEV; a live log console appears at the bottom left |
+| Chaos Monkey | Press "Launch Chaos Monkey" and watch the state change from stable to crashed to healing and back |
+| Skills topology | Explore the VPC-style network graph of skills with animated data packets |
 
-## Pipeline
+---
+
+## Features
+
+- **DevOps terminal shell:** an in-browser command line that parses input and returns portfolio data and a simulated CI/CD pipeline run.
+- **Environment switcher:** toggles PROD and DEV modes, which changes the interface and reveals developer-only widgets.
+- **System debug monitor:** a floating terminal that logs interaction events in real time and auto-scrolls to the latest entry.
+- **Chaos Monkey simulator:** a three-state lifecycle (stable, crashed, healing) that mimics pod failure with Exit 137 and a self-healing sequence.
+- **VPC skills topology:** an SVG graph of skills drawn as network nodes, with animated packets and a typewriter-style provisioning log.
+- **GitHub activity:** a live contribution calendar powered by `react-github-calendar`.
+- **Contact form:** serverless submission through FormSubmit, with no custom backend.
+- **Polish:** momentum scrolling with Lenis and animation with Framer Motion.
+
+The simulations run entirely in the browser. The terminal output, resource meters and Chaos Monkey are designed to demonstrate the concepts, they are not connected to real infrastructure, and the CPU and memory figures are simulated values.
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[Git push] --> B[GitHub Actions]
-    B --> C[npm audit]
-    C --> D[Production build]
-    D --> E[Validate Docker build]
-    E --> F[Deploy to Vercel CDN]
+    U[Visitor browser] --> S[React 19 SPA<br/>built with Vite]
+    S --> T[DevOps terminal]
+    S --> V[VPC skills topology]
+    S --> E[EnvironmentSwitcher<br/>PROD and DEV, debug monitor,<br/>Chaos Monkey]
+    S -->|contribution data| G[GitHub contributions]
+    S -->|POST| F[FormSubmit]
 ```
 
-Every push triggers the workflow, which audits dependencies, builds the site, validates the Docker build, and deploys the static output to Vercel.
+### Chaos Monkey state machine
 
-> **Note:** This is Git-triggered CI/CD. Full GitOps (a controller such as ArgoCD or Flux reconciling a cluster against Git) is a planned next step.
-
-## Docker
-
-The `Dockerfile` uses a multi-stage build:
-
-- **Build stage:** `node:22-alpine` compiles the static assets.
-- **Runtime stage:** `nginx:alpine` serves the built files only, with no Node and no source code.
-- **OS patching:** `apk update && apk upgrade --no-cache` is run during the build to pick up fixes for base-image vulnerabilities.
-
-```bash
-docker build -t portfolio .
-docker run -p 8080:80 portfolio
-# open http://localhost:8080
+```mermaid
+stateDiagram-v2
+    [*] --> stable
+    stable --> crashed: Launch Chaos Monkey
+    crashed --> healing: pod failure detected
+    healing --> stable: image pulled, probes pass
 ```
 
-## Tech stack
+---
+
+## CI and Containerization
+
+### GitHub Actions
+
+`.github/workflows/main.yml` runs on every push and pull request to `main`:
+
+| Step | Purpose |
+|---|---|
+| Checkout (`actions/checkout@v4`) | Clone the repository |
+| Set up Node.js 20 with npm cache | Reproducible runtime and faster installs |
+| `npm install` | Resolve dependencies |
+| `npm run build` | Compile the React and Vite production bundle |
+| `docker build -t portfolio-client:latest .` | Prove the multi-stage Dockerfile builds cleanly |
+
+The live site is hosted on Vercel. This workflow validates the build and the container image; it does not deploy.
+
+### Docker
+
+The `Dockerfile` uses two stages:
+
+1. **Builder (`node:22-alpine`):** upgrades OS packages, installs dependencies and runs `npm run build` to produce static files in `dist/`.
+2. **Runtime (`nginx:alpine`):** upgrades OS packages, copies only `dist/` into the Nginx web root, exposes port 80 and runs Nginx in the foreground.
+
+The Node toolchain never reaches the final image, which keeps it small and reduces the attack surface. A `.dockerignore` keeps `node_modules`, `dist`, `.git` and docs out of the build context.
+
+---
+
+## Tech Stack
 
 | Area | Technology |
 |---|---|
-| Frontend | React 19, Vite, Node.js |
-| Styling and motion | Tailwind CSS v4, Framer Motion, Lenis (smooth scroll) |
-| Data and visuals | GitHub API (contribution data), SVG charts |
-| Contact | FormSubmit API |
-| Containers | Docker (multi-stage), nginx |
-| CI/CD and hosting | GitHub Actions, Vercel |
+| UI | React 19 |
+| Build tool | Vite with `@vitejs/plugin-react` |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) with custom theme tokens |
+| Motion and scrolling | Framer Motion, Lenis |
+| Integrations | react-github-calendar, FormSubmit |
+| Code quality | ESLint (flat config) |
+| Containers | Docker, Nginx (Alpine) |
+| CI | GitHub Actions |
+| Hosting | Vercel |
 
-## Getting started
+---
+
+## Run Locally
+
+Requires Node.js 20 or newer.
 
 ```bash
 git clone https://github.com/medhinibr/gitops-resilience-simulator.git
 cd gitops-resilience-simulator
 npm install
 
-npm run dev      # local dev server with hot reload
-npm run build    # production build into dist/
-npm run preview  # preview the production build
+npm run dev       # development server with hot reload
+npm run lint      # ESLint
+npm run build     # production build into dist/
+npm run preview   # preview the production build
 ```
 
-## Project structure
+### Run in Docker
+
+```bash
+docker build -t portfolio-client .
+docker run --rm -p 8080:80 portfolio-client
+```
+
+Then open http://localhost:8080.
+
+---
+
+## Project Structure
 
 ```
 .
-├── .github/workflows/        # CI/CD pipeline
-├── public/                   # static assets and metadata
+├── .github/workflows/main.yml   CI workflow
+├── public/                      Static assets (photo, favicon)
 ├── src/
-│   ├── App.jsx               # main app, layout and state
-│   └── EnvironmentSwitcher.jsx   # DEV mode overlay, debug monitor, Chaos Monkey
-├── Dockerfile                # multi-stage build
+│   ├── App.jsx                  Layout, sections, terminal, topology, contact form
+│   ├── EnvironmentSwitcher.jsx  PROD and DEV toggle, debug monitor, Chaos Monkey
+│   ├── main.jsx                 React entry point
+│   └── index.css                Tailwind theme tokens and custom utilities
+├── Dockerfile                   Multi-stage build (Node to Nginx)
+├── index.html                   HTML shell, fonts and meta tags
 ├── vite.config.js
-└── package.json
+└── eslint.config.js
 ```
 
-## What I learned
+---
 
-- Building a Git-triggered pipeline: audit, build, validate, deploy.
-- Using a multi-stage build with a minimal runtime image.
-- How Kubernetes self-healing works (ReplicaSets, liveness probes, Exit 137), by modelling it as a visual simulation.
+## Design Decisions
 
-## Limitations and next steps
+| Decision | Reason |
+|---|---|
+| Multi-stage Docker build ending in Nginx | The runtime image contains only static files and a web server, with no Node toolchain |
+| Build and Docker check on every push and pull request | Broken builds or Dockerfiles are caught before they reach `main` |
+| Client-side simulations | No backend to run or pay for, and the demo works anywhere the page loads |
+| FormSubmit for the contact form | Messages are delivered without maintaining a server |
+| Single-page app with section-level state | Simple deployment as static files on a CDN |
 
-- [ ] Add automated tests (unit tests and Lighthouse checks) to the pipeline
-- [ ] Pin image versions and scan the image with Trivy
-- [ ] Switch to `npm ci` for fully reproducible installs
-- [ ] Run the app on a real Kubernetes cluster and test it with a chaos tool
-- [ ] Try real GitOps with ArgoCD
+## Known Limitations
 
-## Author
+- The CI workflow does not run `npm run lint`, and there are no automated tests yet.
+- CI uses Node 20 while the Docker build uses Node 22, so the two environments differ slightly.
+- Most interface logic and portfolio content live in `src/App.jsx`, which could be split into smaller components and a separate data file.
 
-**B R Medhini** · [LinkedIn](https://www.linkedin.com/in/br-medhini/) · [GitHub](https://github.com/medhinibr)
+---
 
 ## License
 
-MIT
+Released under the MIT License. See [LICENSE](LICENSE).
