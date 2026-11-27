@@ -1,6 +1,6 @@
-# GitOps Resilience Simulator: Cloud & DevOps Portfolio
+# GitOps Resilience Simulator: Cloud and DevOps Engineer Portfolio
 
-An interactive portfolio that doubles as a DevOps practice project. It is containerized with a multi-stage Docker build, deployed through a GitHub Actions pipeline, and includes a Chaos Monkey simulator that visualizes how Kubernetes recovers from a crashed pod.
+Personal portfolio of B R Medhini, an entry-level Cloud and DevOps Engineer and final-year B.E. Information Technology student. It showcases containerized applications, CI/CD workflows, cloud deployments, and interactive DevOps demos.
 
 **Live site:** [medhini-portfolio.vercel.app](https://medhini-portfolio.vercel.app/)
 
@@ -37,7 +37,7 @@ Every push triggers the workflow, which audits dependencies, builds the site, va
 The `Dockerfile` uses a multi-stage build:
 
 - **Build stage:** `node:22-alpine` compiles the static assets.
-- **Runtime stage:** `nginx:alpine` serves the built files only, with no Node and no source code, giving a final image of roughly 22 MB.
+- **Runtime stage:** `nginx:alpine` serves the built files only, with no Node and no source code.
 - **OS patching:** `apk update && apk upgrade --no-cache` is run during the build to pick up fixes for base-image vulnerabilities.
 
 ```bash
@@ -86,7 +86,7 @@ npm run preview  # preview the production build
 ## What I learned
 
 - Building a Git-triggered pipeline: audit, build, validate, deploy.
-- Shrinking a container with a multi-stage build and a minimal runtime image.
+- Using a multi-stage build with a minimal runtime image.
 - How Kubernetes self-healing works (ReplicaSets, liveness probes, Exit 137), by modelling it as a visual simulation.
 
 ## Limitations and next steps
